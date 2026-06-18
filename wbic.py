@@ -134,7 +134,7 @@ class Controller:
             [np.zeros((3,3)), np.zeros((3,3)), np.zeros((3,3)), np.zeros((3,3))],
             [np.zeros((3,3)), np.zeros((3,3)), np.zeros((3,3)), np.zeros((3,3))],
             [gI_inv@self.get_skew_sym_mat(r[i])*self.delta_t for i in range(self.n)],
-            [np.eye(3)*self.delta_t for _ in range(self.n)],
+            [np.eye(3)/self.m for _ in range(self.n)],
             [np.zeros((1,3)) for _ in range(self.n)]
             ])
         self.MPC(A, B, x, x_ref)
@@ -204,6 +204,7 @@ class Controller:
             raise ValueError("OSQP did not solve the problem!")
 
         U = result.x
+        print(U.reshape(-1,3))
         self.Uz_last = U[2::3]
         return U
 
@@ -254,27 +255,7 @@ class Controller:
         loc[:,2] = 0
         return loc
 
-
-"""
-yaw = 0
-x,y,z = 1,0.5,0.5
-yaw_cmd = 0.1
-vx_cmd,vy_cmd = 1,0
-
-traj = get_ref_com(yaw,x,y,z,yaw_cmd,vx_cmd,vy_cmd,1,1)
-x0 = traj[:13]
-
-
-v_cmd = np.array([[vx_cmd,vy_cmd,0]])
-w_cmd = np.array([[0,0,yaw_cmd]])
-shoulder = x0[3:6].T + np.array([[0.25,0.25,0],[0.25,-0.25,0],[-0.25,0.25,0],[-0.25,-0.25,0]])
-t_stance = 0.1
-
-foot_pose = get_footstep_pose(v_cmd,w_cmd,x0,shoulder,t_stance)
-print(foot_pose)
-"""
-
-env = Env(True, "config.yaml")
+env = Env(False, "config.yaml")
 for i in range(1000):
     env.step()
     time.sleep(1/1000.)
